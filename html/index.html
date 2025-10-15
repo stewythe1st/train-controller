@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Test</title>
+</head>
+
+<body>
+    <h1>Train Debug Interface</h1>
+    <hr>
+    <h2>Switches</h2>
+    <h3>Outer
+        <button onclick="request('/switch/outer', 'left')">Left</button>
+        <button onclick="request('/switch/outer', 'right')">Right</button>
+    </h3>
+    <h3>Inner
+        <button onclick="request('/switch/inner', 'left')">Left</button>
+        <button onclick="request('/switch/inner', 'right')">Right</button>
+    </h3>
+    <h3>Siding
+        <button onclick="request('/switch/siding', 'left')">Left</button>
+        <button onclick="request('/switch/siding', 'right')">Right</button>
+    </h3>
+    <hr>
+    <h2>Tracks</h2>
+    <h3>Outer
+        <input id="outerTrackInput" oninput="request('/track/outer', this.value)" type="range" min="-100" max="100"
+            value="0">
+        <button
+            onclick="request('/track/outer', '0'); document.getElementById('outerTrackInput').value = 0">Off</button>
+    </h3>
+    <h3>Inner
+        <input id="innerTrackInput" oninput="request('/track/inner', this.value)" type="range" min="-100" max="100"
+            value="0">
+        <button
+            onclick="request('/track/inner', '0'); document.getElementById('innerTrackInput').value = 0">Off</button>
+    </h3>
+    <script>
+        var url = 'https://train.stuartmiller.dev/api'
+        function request(path, data) {
+            var body = {
+                method: "POST",
+                headers: { "Content-Type": "text/plain" },
+                body: data
+            }
+            fetch(url + path, body).then(response => {
+                if (!response.ok) {
+                    throw new Error("Error");
+                }
+            })
+        }
+    </script>
+</body>
+
+</html>

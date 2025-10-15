@@ -6,5 +6,6 @@ ENV PYTHONPATH="/usr/lib/python3/dist-packages/"
 COPY requirements.txt ./
 RUN pip install -r requirements.txt
 COPY main.py ./
+COPY html/ ./html/
 EXPOSE 1883 4567
 CMD [ "python", "-u", "./main.py" ]
