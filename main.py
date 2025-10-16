@@ -181,6 +181,7 @@ class Switch:
                 "unique_id": unique_id,
                 "object_id": unique_id,
                 "command_topic": f"homeassistant/{device_unique_id}/switch/{self.name}/command",
+                "availability_topic": f"homeassistant/{device_unique_id}/available",
                 "payload_press": direction,
                 "device": device,
             }
@@ -294,6 +295,7 @@ class Track:
             "object_id": unique_id,
             "state_topic": f"homeassistant/{device_unique_id}/track/{self.name}/state",
             "command_topic": f"homeassistant/{device_unique_id}/track/{self.name}/command",
+            "availability_topic": f"homeassistant/{device_unique_id}/available",
             "min": -100,
             "max": 100,
             "step": 1,
@@ -310,6 +312,7 @@ class Track:
             "object_id": unique_id,
             "payload_press": "0",
             "command_topic": f"homeassistant/{device_unique_id}/track/{self.name}/command",
+            "availability_topic": f"homeassistant/{device_unique_id}/available",
             "device": device,
         }
         client.publish(topic, json.dumps(data))
@@ -378,12 +381,14 @@ def on_message(client, userdata, msg):
 
 
 def mqtt_register():
+    client.publish(f"homeassistant/{device_unique_id}/available", "online")
     mutex.acquire()
     for switch in switches:
         switches[switch].register()
     for track in tracks:
         tracks[track].register()
     mutex.release()
+    client.publish(f"homeassistant/{device_unique_id}/available", "online")
 
 
 def run_mqtt():
@@ -418,13 +423,15 @@ def main():
     try:
         app.run(debug=False, host="0.0.0.0", port=4567)
     finally:
-        mqtt_stop.set()
-        mqtt_thread.join()
-        client.disconnect()
         mutex.acquire()
         for track in tracks:
             tracks[track].set(0)
         mutex.release()
+        client.publish(
+            f"homeassistant/{device_unique_id}/available", "offline")
+        mqtt_stop.set()
+        mqtt_thread.join()
+        client.disconnect()
 
 
 if __name__ == "__main__":
