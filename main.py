@@ -114,8 +114,8 @@ class PulsedOutput(Output):
     timer = []
     isCoolDown = False
     isOn = False
-    onTime = 0.750
-    offTime = 0.500
+    onTime = 0.500
+    offTime = 0.300
 
     def on(self):
         if not self.isCoolDown and not self.isOn:
@@ -172,22 +172,19 @@ class Switch:
 
     def register(self):
         print(f"Registering switch \"{self.name}\" with Home Assistant")
-        unique_id = f"{device_unique_id}-switch-{self.name}"
-        topic = f"homeassistant/cover/{unique_id}/config"
-        data = {
-            "name": f"{self.name.capitalize()} Switch",
-            "icon": "mdi:source-branch",
-            "unique_id": unique_id,
-            "object_id": unique_id,
-            "state_topic": f"homeassistant/{device_unique_id}/switch/{self.name}/state",
-            "command_topic": f"homeassistant/{device_unique_id}/switch/{self.name}/command",
-            "payload_open": "left",
-            "payload_close": "right",
-            "state_open": "left",
-            "state_closed": "right",
-            "device": device,
-        }
-        client.publish(topic, json.dumps(data))
+        for direction in {"left", "right"}:
+            unique_id = f"{device_unique_id}-switch-{self.name}-{direction}"
+            topic = f"homeassistant/button/{unique_id}/config"
+            data = {
+                "name": f"{self.name.capitalize()} Switch {direction.capitalize()}",
+                "icon": "mdi:source-branch",
+                "unique_id": unique_id,
+                "object_id": unique_id,
+                "command_topic": f"homeassistant/{device_unique_id}/switch/{self.name}/command",
+                "payload_press": direction,
+                "device": device,
+            }
+            client.publish(topic, json.dumps(data))
         self.report()
 
     def report(self):
@@ -249,7 +246,7 @@ class Track:
     outputA = []
     outputB = []
     frequency = 10000  # hz
-    threshold = 30  # percent
+    threshold = 40  # percent
     dutyCycle = 0  # percent
 
     def __init__(self, name, pwm, pinA, pinB):
